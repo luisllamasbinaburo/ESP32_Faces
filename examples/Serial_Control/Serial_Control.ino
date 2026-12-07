@@ -2,7 +2,7 @@
   ESP32_Faces - Control from the Serial Monitor
   Type commands in the Serial Monitor (115200 baud, "Newline" line ending):
 
-    happy, sad, angry...            Go to that emotion (any of the 18 names)
+    happy, sad, angry...            Go to that emotion (type "list" to see them all)
     random                          Back to automatic random emotions and looks
     left, right, up, down, front    Look somewhere
     blink                           Blink

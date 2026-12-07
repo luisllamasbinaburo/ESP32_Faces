@@ -29,6 +29,7 @@ Face::Face(FaceCanvas& canvas, uint16_t screenWidth, uint16_t screenHeight, uint
 	EyeInterDistance = 4 * LeftEye.Scale;
 
 	Behavior.Timer.Start();
+	Expression.GoTo(eEmotions::Normal);
 }
 
 void Face::SetColor(uint16_t eyeColor, uint16_t background)
@@ -41,6 +42,16 @@ void Face::SetColor(uint16_t eyeColor, uint16_t background)
 void Face::GoToEmotion(eEmotions emotion)
 {
 	Behavior.GoToEmotion(emotion);
+}
+
+void Face::GoToShape(const EyeShape& shape)
+{
+	Expression.GoTo(shape, shape);
+}
+
+void Face::GoToShape(const EyeShape& right, const EyeShape& left)
+{
+	Expression.GoTo(right, left);
 }
 
 void Face::LookAt(float x, float y)
@@ -102,11 +113,11 @@ void Face::Draw()
 
 	LeftEye.CenterX = CenterX - EyeSize / 2 - EyeInterDistance;
 	LeftEye.CenterY = CenterY;
-	LeftEye.Draw(_canvas, Background);
+	LeftEye.Draw(_canvas, Height);
 
 	RightEye.CenterX = CenterX + EyeSize / 2 + EyeInterDistance;
 	RightEye.CenterY = CenterY;
-	RightEye.Draw(_canvas, Background);
+	RightEye.Draw(_canvas, Height);
 
 	_canvas.flush();
 }

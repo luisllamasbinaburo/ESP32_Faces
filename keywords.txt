@@ -1,0 +1,45 @@
+# Syntax coloring for ESP32_Faces
+
+# Classes and types (KEYWORD1)
+Face	KEYWORD1
+Eye	KEYWORD1
+EyeShape	KEYWORD1
+EyePoint	KEYWORD1
+EyeMotion	KEYWORD1
+EyeDrawer	KEYWORD1
+FaceCanvas	KEYWORD1
+FaceExpression	KEYWORD1
+FaceBehavior	KEYWORD1
+eEmotions	KEYWORD1
+U8g2Canvas	KEYWORD1
+TFTSpriteCanvas	KEYWORD1
+AdafruitMonoCanvas	KEYWORD1
+AdafruitTFTCanvas	KEYWORD1
+
+# Methods and functions (KEYWORD2)
+Update	KEYWORD2
+GoToEmotion	KEYWORD2
+GoToShape	KEYWORD2
+GoTo	KEYWORD2
+SetColor	KEYWORD2
+DoBlink	KEYWORD2
+LookAt	KEYWORD2
+LookLeft	KEYWORD2
+LookRight	KEYWORD2
+LookFront	KEYWORD2
+LookTop	KEYWORD2
+LookBottom	KEYWORD2
+Wait	KEYWORD2
+SetEmotion	KEYWORD2
+GetEmotion	KEYWORD2
+SetShape	KEYWORD2
+TransitionTo	KEYWORD2
+Blink	KEYWORD2
+EyeQuad	KEYWORD2
+EyeEllipse	KEYWORD2
+GetEmotionName	KEYWORD2
+
+# Constants (LITERAL1)
+EYE_SHAPE_POINTS	LITERAL1
+EYE_CORNER_SAMPLES	LITERAL1
+EMOTIONS_COUNT	LITERAL1

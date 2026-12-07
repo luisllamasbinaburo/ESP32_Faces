@@ -12,7 +12,6 @@ You should have received a copy of the GNU Affero General Public License along w
 
 #include "LookAssistant.h"
 #include "Face.h"
-#include "EyeTransformation.h"
 
 LookAssistant::LookAssistant(Face& face) : _face(face), Timer(4000)
 {
@@ -36,17 +35,9 @@ void LookAssistant::LookAt(float x, float y)
 	// The eye closer to the looking direction gets taller, the other one shorter
 	float scaleY_y = 1.0 - (y > 0 ? y : -y) * 0.4;
 
-	transformation.MoveX = moveX;
-	transformation.MoveY = moveY;
-	transformation.ScaleX = 1.0;
-	transformation.ScaleY = (1.0 + x * 0.2) * scaleY_y;
-	_face.RightEye.Transformation.SetDestin(transformation);
-
-	transformation.ScaleY = (1.0 - x * 0.2) * scaleY_y;
-	_face.LeftEye.Transformation.SetDestin(transformation);
-
-	_face.RightEye.Transformation.Animation.Restart();
-	_face.LeftEye.Transformation.Animation.Restart();
+	// Shapes are in pixels of a 40 px eye, the eye scales them
+	_face.RightEye.LookAt(moveX / scale, moveY / scale, (1.0 + x * 0.2) * scaleY_y);
+	_face.LeftEye.LookAt(moveX / scale, moveY / scale, (1.0 - x * 0.2) * scaleY_y);
 }
 
 void LookAssistant::Update()

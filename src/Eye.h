@@ -1,5 +1,5 @@
 /***************************************************
-Copyright (c) 2020 Luis Llamas
+Copyright (c) 2020-2026 Luis Llamas
 (www.luisllamas.es)
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by
@@ -15,30 +15,35 @@ You should have received a copy of the GNU Affero General Public License along w
 
 #include <Arduino.h>
 
-#include "Animations.h"
-#include "EyeConfig.h"
+#include "EyeShape.h"
 #include "EyeDrawer.h"
-#include "EyeTransition.h"
-#include "EyeTransformation.h"
-#include "EyeVariation.h"
-#include "EyeBlink.h"
+#include "FaceCanvas.h"
 
 class Face;
 
 /**
- * One eye. Its shape goes through a chain of operators every frame:
+ * Continuous "idle" motion of an eye while it holds an emotion, a sine wave.
+ * Amplitudes are in pixels of a 40 px eye.
+ */
+struct EyeMotion
+{
+	float OffsetX = 0;     // horizontal wobble
+	float OffsetY = 0;     // vertical wobble (bouncing)
+	float Width = 0;       // width "breathing"
+	float Height = 0;      // height "breathing"
+	uint16_t Period = 1000; // ms
+	float Phase = 0;       // 0 ... 1, delay of OffsetY with respect to OffsetX (0.25 = circles)
+};
+
+/**
+ * One eye. Every frame its shape goes through these steps, all of them operating
+ * on the 8 control points:
  *
- *   Config -> Transition -> Transformation (look) -> Variation1 -> Variation2 -> Blink -> FinalConfig
+ *   transition (morph between shapes) -> idle motion -> look (move and scale)
+ *   -> blink (flatten) -> mirror (left eye) -> scale and move to the screen
  */
 class Eye
 {
-protected:
-	Face& _face;
-
-	void Update();
-	void ChainOperators();
-	void CopyPreset(const EyeConfig& preset, EyeConfig& destin);
-
 public:
 	Eye(Face& face);
 
@@ -48,23 +53,55 @@ public:
 	int16_t CenterY = 0;
 	bool IsMirrored = false;
 
-	// Presets are designed for 40 px eyes. Scale = EyeSize / 40
+	// Shapes are designed for 40 px eyes. Scale = EyeSize / 40
 	float Scale = 1.0f;
 
-	EyeConfig Config;
-	EyeConfig* FinalConfig;
+	// Durations, in milliseconds
+	uint16_t TransitionTime = 400;
+	uint16_t LookTime = 200;
+	uint16_t BlinkTime = 180;
 
-	EyeTransition Transition;
-	EyeTransformation Transformation;
-	EyeVariation Variation1;
-	EyeVariation Variation2;
-	EyeBlink BlinkTransformation;
+	EyeMotion Motion;
 
-	void ApplyPreset(const EyeConfig preset);
-	void TransitionTo(const EyeConfig preset);
+	// Current (animated) shape
+	EyeShape Shape;
 
-	void Draw(FaceCanvas& canvas, uint16_t background);
+	// Change the shape right now, or morph to it in TransitionTime
+	void SetShape(const EyeShape& shape);
+	void TransitionTo(const EyeShape& shape);
+
+	// Move the eye (pixels of a 40 px eye, +Y is up) and scale its height, animated in LookTime
+	void LookAt(float moveX, float moveY, float scaleY);
+
+	void Blink();
+	bool IsBlinking() const;
+
+	// Control points in screen coordinates for the current frame (after Update)
+	const EyePoint* GetScreenPoints() const { return _screen; }
+
+	void Update();
+	void Draw(FaceCanvas& canvas, int16_t clipHeight);
+
+protected:
+	Face& _face;
+
+	EyeShape _from;
+	EyeShape _to;
+	unsigned long _transitionStart = 0;
+
+	float _lookFrom[3] = { 0, 0, 1 };
+	float _lookTo[3] = { 0, 0, 1 };
+	float _look[3] = { 0, 0, 1 };
+	unsigned long _lookStart = 0;
+
+	unsigned long _blinkStart = 0;
+	bool _blinking = false;
+
+	EyePoint _screen[EYE_SHAPE_POINTS];
+
+	static float Ease(float t);
+	float Progress(unsigned long start, uint16_t duration) const;
+	float BlinkAmount();
 };
-
 
 #endif

@@ -8,6 +8,10 @@
 #include <string.h>
 #include <math.h>
 
+#ifndef PI
+#define PI 3.1415926535897932384626433832795
+#endif
+
 extern unsigned long g_simMillis;
 
 inline unsigned long millis() { return g_simMillis; }
