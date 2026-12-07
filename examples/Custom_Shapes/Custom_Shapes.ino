@@ -16,7 +16,7 @@
   Hardware: ESP32 + 128x64 SSD1306 I2C OLED (SDA 21, SCL 22). Any display works,
   see the other examples.
 
-  Libraries: ESP32_Faces, SplineLib, U8g2
+  Libraries: ESP32_Faces, U8g2
 */
 
 #include <Wire.h>

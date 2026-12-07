@@ -39,7 +39,6 @@ jobs:
           platforms: ${{ matrix.board.platforms }}
           libraries: |
             - source-path: ./
-            - source-url: https://github.com/luisllamasbinaburo/Arduino-Spline.git
             - name: U8g2
             - name: Adafruit SSD1306
             - name: Adafruit GFX Library

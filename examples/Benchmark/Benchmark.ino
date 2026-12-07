@@ -9,7 +9,7 @@
   Set USE_U8G2 to 1 to also measure the real frame rate on a 128x64 SSD1306
   I2C OLED (the time to send the buffer over I2C is usually the bottleneck).
 
-  Libraries: ESP32_Faces, SplineLib (and U8g2 if USE_U8G2 is 1)
+  Libraries: ESP32_Faces (and U8g2 if USE_U8G2 is 1)
 */
 
 #define USE_U8G2 0

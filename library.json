@@ -15,12 +15,6 @@
     }
   ],
   "homepage": "https://github.com/luisllamasbinaburo/ESP32_Faces",
-  "dependencies": [
-    {
-      "name": "SplineLib",
-      "version": "https://github.com/luisllamasbinaburo/Arduino-Spline.git"
-    }
-  ],
   "frameworks": "arduino",
   "platforms": "*",
   "export": {

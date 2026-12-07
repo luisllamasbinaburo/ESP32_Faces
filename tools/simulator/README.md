@@ -6,9 +6,7 @@ new presets or expressions without flashing a board every time.
 
 ## Build and run
 
-You need CMake and a C++20 compiler (Visual Studio, GCC or Clang). CMake downloads
-[SplineLib](https://github.com/luisllamasbinaburo/Arduino-Spline) automatically; to use a local copy add
-`-DSPLINELIB_DIR=path/to/Arduino-Spline/src` to the first command.
+You need CMake and a C++20 compiler (Visual Studio, GCC or Clang).
 
 ```bash
 cmake -S tools/simulator -B tools/simulator/build

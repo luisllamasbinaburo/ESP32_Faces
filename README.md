@@ -68,7 +68,7 @@ The cheapest way to try it: an ESP32 (or ESP8266) and a 128x64 SSD1306 I2C OLED,
 | SDA  | GPIO 21 | D2 (GPIO 4)                  |
 | SCL  | GPIO 22 | D1 (GPIO 5)                  |
 
-1. Install the library and **SplineLib** (see [Installation](#installation)), and **U8g2** from the Library Manager.
+1. Install the library (see [Installation](#installation)) and **U8g2** from the Library Manager.
 2. Open **File → Examples → ESP32_Faces → OLED_U8g2** and upload it.
 
 That is the whole sketch:
@@ -98,21 +98,17 @@ void loop() {
 
 ## Installation
 
-ESP32_Faces needs [SplineLib](https://github.com/luisllamasbinaburo/Arduino-Spline) to draw the eyes.
-
 **Arduino IDE**
 
 1. Download this repository as ZIP (**Code → Download ZIP**).
 2. In the Arduino IDE: **Sketch → Include Library → Add .ZIP Library...** and select the file.
-3. Do the same with [SplineLib](https://github.com/luisllamasbinaburo/Arduino-Spline) (or install it from the Library Manager).
-4. Install the library for your display from the Library Manager (U8g2, Adafruit SSD1306, TFT_eSPI, M5StickC...).
+3. Install the library for your display from the Library Manager (U8g2, Adafruit SSD1306, TFT_eSPI, M5StickC...).
 
 **PlatformIO**
 
 ```ini
 lib_deps =
     https://github.com/luisllamasbinaburo/ESP32_Faces.git
-    https://github.com/luisllamasbinaburo/Arduino-Spline.git
     olikraus/U8g2
 ```
 
@@ -319,7 +315,8 @@ flowchart LR
 ```
 
 The outline is sampled (`EYE_CORNER_SAMPLES` points per corner, 6 by default) and filled with
-horizontal runs, so it only needs `fillRect` from the display.
+horizontal runs, so it only needs `fillRect` from the display. The splines come from
+[SplineLib](https://github.com/luisllamasbinaburo/Arduino-Spline), included in `src/utility`, so there is nothing else to install.
 
 On top of that, three assistants drive the face automatically: `FaceBehavior` (random weighted emotions),
 `LookAssistant` (random looks) and `BlinkAssistant` (blinking).
@@ -328,7 +325,7 @@ On top of that, three assistants drive the face automatically: `FaceBehavior` (r
 
 The [tools/simulator](tools/simulator) folder builds the library for your PC (CMake, any C++20 compiler)
 and records the face to GIF. All the images in this README were generated with it. It is the fastest
-way to tweak a shape or design a new emotion. It downloads SplineLib automatically.
+way to tweak a shape or design a new emotion.
 
 ```bash
 cmake -S tools/simulator -B tools/simulator/build
@@ -340,7 +337,6 @@ cmake --build tools/simulator/build --config Release
 Version 3 draws the eyes with splines instead of rectangles, triangles and circles.
 
 - Sketches that use `Face`, emotions, `Behavior`, `LookAt`, `DoBlink`, colours and canvases work as before.
-- Install [SplineLib](https://github.com/luisllamasbinaburo/Arduino-Spline), now a dependency.
 - `EyeConfig` and the `Preset_...` values are gone: eyes are `EyeShape` (8 control points), and the
   built-in ones are `Shape_...` in `EyeShapes.h`. Use `face.GoToShape()` for your own.
 - The per-eye operators (`Transition`, `Transformation`, `Variation1/2`, `BlinkTransformation`) are

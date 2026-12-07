@@ -14,7 +14,7 @@ You should have received a copy of the GNU Affero General Public License along w
 #define _EYEDRAWER_h
 
 #include <Arduino.h>
-#include <SplineLib.h>
+#include "utility/SplineLib.h"
 
 #include "EyeShape.h"
 #include "FaceCanvas.h"
