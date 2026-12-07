@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(face_sim CXX)
 
-# Designated initializers in EyePresets.h need C++20 on MSVC (GCC/Clang accept them earlier)
+# Designated initializers in the examples need C++20 on MSVC (GCC/Clang accept them earlier)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 

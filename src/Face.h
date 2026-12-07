@@ -1,5 +1,5 @@
 /***************************************************
-Copyright (c) 2020 Luis Llamas
+Copyright (c) 2020-2026 Luis Llamas
 (www.luisllamas.es)
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by
@@ -16,8 +16,8 @@ You should have received a copy of the GNU Affero General Public License along w
 #include <Arduino.h>
 
 #include "FaceCanvas.h"
-#include "Animations.h"
-#include "EyePresets.h"
+#include "EyeShape.h"
+#include "EyeShapes.h"
 #include "Eye.h"
 #include "FaceEmotions.hpp"
 #include "FaceExpression.h"
@@ -73,6 +73,10 @@ public:
 
 	// Transition to an emotion right now (to change emotions randomly, see Behavior.SetEmotion)
 	void GoToEmotion(eEmotions emotion);
+
+	// Transition to your own eye shapes (see EyeShape.h). The left one is mirrored automatically
+	void GoToShape(const EyeShape& shape);
+	void GoToShape(const EyeShape& right, const EyeShape& left);
 
 	void DoBlink();
 

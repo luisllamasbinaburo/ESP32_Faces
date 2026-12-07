@@ -30,7 +30,7 @@ void BlinkAssistant::Update()
 
 void BlinkAssistant::Blink()
 {
-	_face.LeftEye.BlinkTransformation.Animation.Restart();
-	_face.RightEye.BlinkTransformation.Animation.Restart();
+	_face.LeftEye.Blink();
+	_face.RightEye.Blink();
 	Timer.Reset();
 }

@@ -12,6 +12,7 @@ You should have received a copy of the GNU Affero General Public License along w
 
 #include "FaceExpression.h"
 #include "Face.h"
+#include "EyeShapes.h"
 
 FaceExpression::FaceExpression(Face& face) : _face(face)
 {
@@ -19,189 +20,76 @@ FaceExpression::FaceExpression(Face& face) : _face(face)
 
 void FaceExpression::ClearVariations()
 {
-	_face.RightEye.Variation1.Clear();
-	_face.RightEye.Variation2.Clear();
-	_face.LeftEye.Variation1.Clear();
-	_face.LeftEye.Variation2.Clear();
-	_face.RightEye.Variation1.Animation.Restart();
-	_face.LeftEye.Variation1.Animation.Restart();
+	_face.RightEye.Motion = EyeMotion();
+	_face.LeftEye.Motion = EyeMotion();
+}
+
+void FaceExpression::GoTo(const EyeShape& right, const EyeShape& left, const EyeMotion& rightMotion, const EyeMotion& leftMotion)
+{
+	_face.RightEye.Motion = rightMotion;
+	_face.LeftEye.Motion = leftMotion;
+	_face.RightEye.TransitionTo(right);
+	_face.LeftEye.TransitionTo(left);
+}
+
+// Idle motion helpers
+static EyeMotion Breathe(float width, float height, uint16_t period)
+{
+	EyeMotion m;
+	m.Width = width;
+	m.Height = height;
+	m.Period = period;
+	return m;
+}
+
+static EyeMotion Bounce(float offsetY, uint16_t period)
+{
+	EyeMotion m;
+	m.OffsetY = offsetY;
+	m.Period = period;
+	return m;
+}
+
+static EyeMotion Circle(float radius, uint16_t period)
+{
+	EyeMotion m;
+	m.OffsetX = radius;
+	m.OffsetY = radius;
+	m.Period = period;
+	m.Phase = 0.25f;
+	return m;
 }
 
 void FaceExpression::GoTo(eEmotions emotion)
 {
+	const EyeMotion still;
+
 	switch (emotion)
 	{
-	case eEmotions::Normal: GoTo_Normal(); break;
-	case eEmotions::Angry: GoTo_Angry(); break;
-	case eEmotions::Glee: GoTo_Glee(); break;
-	case eEmotions::Happy: GoTo_Happy(); break;
-	case eEmotions::Sad: GoTo_Sad(); break;
-	case eEmotions::Worried: GoTo_Worried(); break;
-	case eEmotions::Focused: GoTo_Focused(); break;
-	case eEmotions::Annoyed: GoTo_Annoyed(); break;
-	case eEmotions::Surprised: GoTo_Surprised(); break;
-	case eEmotions::Skeptic: GoTo_Skeptic(); break;
-	case eEmotions::Frustrated: GoTo_Frustrated(); break;
-	case eEmotions::Unimpressed: GoTo_Unimpressed(); break;
-	case eEmotions::Sleepy: GoTo_Sleepy(); break;
-	case eEmotions::Suspicious: GoTo_Suspicious(); break;
-	case eEmotions::Squint: GoTo_Squint(); break;
-	case eEmotions::Furious: GoTo_Furious(); break;
-	case eEmotions::Scared: GoTo_Scared(); break;
-	case eEmotions::Awe: GoTo_Awe(); break;
+	case eEmotions::Normal:      GoTo(Shape_Normal, Shape_Normal, Breathe(1, 3, 1000), Breathe(2, 2, 1000)); break;
+	case eEmotions::Angry:       GoTo(Shape_Angry, Shape_Angry, Bounce(1, 300), Bounce(1, 300)); break;
+	case eEmotions::Glee:        GoTo(Shape_Glee, Shape_Glee, Bounce(2.5f, 300), Bounce(2.5f, 300)); break;
+	case eEmotions::Happy:       GoTo(Shape_Happy, Shape_Happy); break;
+	case eEmotions::Sad:         GoTo(Shape_Sad, Shape_Sad); break;
+	case eEmotions::Worried:     GoTo(Shape_Worried, Shape_Worried_Alt); break;
+	case eEmotions::Focused:     GoTo(Shape_Focused, Shape_Focused); break;
+	case eEmotions::Annoyed:     GoTo(Shape_Annoyed, Shape_Annoyed_Alt); break;
+	case eEmotions::Surprised:   GoTo(Shape_Surprised, Shape_Surprised); break;
+	case eEmotions::Skeptic:     GoTo(Shape_Normal, Shape_Skeptic_Alt); break;
+	case eEmotions::Frustrated:  GoTo(Shape_Frustrated, Shape_Frustrated); break;
+	case eEmotions::Unimpressed: GoTo(Shape_Unimpressed, Shape_Unimpressed_Alt); break;
+	case eEmotions::Sleepy:      GoTo(Shape_Sleepy, Shape_Sleepy_Alt); break;
+	case eEmotions::Suspicious:  GoTo(Shape_Suspicious, Shape_Suspicious_Alt); break;
+	case eEmotions::Squint:      GoTo(Shape_Squint, Shape_Squint_Alt, still, Circle(3, 1600)); break;
+	case eEmotions::Furious:     GoTo(Shape_Furious, Shape_Furious, Bounce(0.7f, 120), Bounce(0.7f, 120)); break;
+	case eEmotions::Scared:      GoTo(Shape_Scared, Shape_Scared, Circle(0.7f, 150), Circle(0.7f, 150)); break;
+	case eEmotions::Awe:         GoTo(Shape_Awe, Shape_Awe, Breathe(2, 2, 1400), Breathe(2, 2, 1400)); break;
+	case eEmotions::Love:        GoTo(Shape_Heart, Shape_Heart, Breathe(3, 3, 600), Breathe(3, 3, 600)); break;
+	case eEmotions::Wince:       GoTo(Shape_Chevron, Shape_Chevron, Bounce(0.7f, 150), Bounce(0.7f, 150)); break;
+	case eEmotions::Wink:        GoTo(Shape_Normal, Shape_Happy); break;
+	case eEmotions::Content:     GoTo(Shape_Happy, Shape_Unimpressed); break;
+	case eEmotions::Starstruck:  GoTo(Shape_Sparkle, Shape_Sparkle, Breathe(4, 4, 700), Breathe(4, 4, 700)); break;
+	case eEmotions::Dazed:       GoTo(EyeEllipse(21, 21), EyeEllipse(13, 13, 2, -4), Circle(3, 1200), Circle(5, 900)); break;
 	default: break;
 	}
-}
-
-void FaceExpression::GoTo_Normal()
-{
-	ClearVariations();
-
-	_face.RightEye.Variation1.Values.Height = 3;
-	_face.RightEye.Variation2.Values.Width = 1;
-	_face.LeftEye.Variation1.Values.Height = 2;
-	_face.LeftEye.Variation2.Values.Width = 2;
-	_face.RightEye.Variation1.Animation.SetTriangle(1000, 0);
-	_face.LeftEye.Variation1.Animation.SetTriangle(1000, 0);
-
-	_face.RightEye.TransitionTo(Preset_Normal);
-	_face.LeftEye.TransitionTo(Preset_Normal);
-
-}
-
-void FaceExpression::GoTo_Angry()
-{
-	ClearVariations();
-	_face.RightEye.Variation1.Values.OffsetY = 2;
-	_face.LeftEye.Variation1.Values.OffsetY = 2;
-	_face.RightEye.Variation1.Animation.SetTriangle(300, 0);
-	_face.LeftEye.Variation1.Animation.SetTriangle(300, 0);
-
-	_face.RightEye.TransitionTo(Preset_Angry);
-	_face.LeftEye.TransitionTo(Preset_Angry);
-}
-
-void FaceExpression::GoTo_Glee()
-{
-	ClearVariations();
-	_face.RightEye.Variation1.Values.OffsetY = 5;
-	_face.LeftEye.Variation1.Values.OffsetY = 5;
-	_face.RightEye.Variation1.Animation.SetTriangle(300, 0);
-	_face.LeftEye.Variation1.Animation.SetTriangle(300, 0);
-
-	_face.RightEye.TransitionTo(Preset_Glee);
-	_face.LeftEye.TransitionTo(Preset_Glee);
-}
-
-void FaceExpression::GoTo_Happy()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Happy);
-	_face.LeftEye.TransitionTo(Preset_Happy);
-}
-
-void FaceExpression::GoTo_Sad()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Sad);
-	_face.LeftEye.TransitionTo(Preset_Sad);
-}
-
-void FaceExpression::GoTo_Worried()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Worried);
-	_face.LeftEye.TransitionTo(Preset_Worried_Alt);
-}
-
-void FaceExpression::GoTo_Focused()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Focused);
-	_face.LeftEye.TransitionTo(Preset_Focused);
-}
-
-void FaceExpression::GoTo_Annoyed()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Annoyed);
-	_face.LeftEye.TransitionTo(Preset_Annoyed_Alt);
-}
-
-void FaceExpression::GoTo_Surprised()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Surprised);
-	_face.LeftEye.TransitionTo(Preset_Surprised);
-}
-
-void FaceExpression::GoTo_Skeptic()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Skeptic);
-	_face.LeftEye.TransitionTo(Preset_Skeptic_Alt);
-}
-
-void FaceExpression::GoTo_Frustrated()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Frustrated);
-	_face.LeftEye.TransitionTo(Preset_Frustrated);
-}
-
-void FaceExpression::GoTo_Unimpressed()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Unimpressed);
-	_face.LeftEye.TransitionTo(Preset_Unimpressed_Alt);
-}
-
-void FaceExpression::GoTo_Sleepy()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Sleepy);
-	_face.LeftEye.TransitionTo(Preset_Sleepy_Alt);
-}
-
-void FaceExpression::GoTo_Suspicious()
-{
-	ClearVariations();
-	_face.RightEye.TransitionTo(Preset_Suspicious);
-	_face.LeftEye.TransitionTo(Preset_Suspicious_Alt);
-}
-
-void FaceExpression::GoTo_Squint()
-{
-	ClearVariations();
-
-	_face.LeftEye.Variation1.Values.OffsetX = 6;
-	_face.LeftEye.Variation2.Values.OffsetY = 6;
-
-	_face.RightEye.TransitionTo(Preset_Squint);
-	_face.LeftEye.TransitionTo(Preset_Squint_Alt);
-
-}
-
-void FaceExpression::GoTo_Furious()
-{
-	ClearVariations();
-
-	_face.RightEye.TransitionTo(Preset_Furious);
-	_face.LeftEye.TransitionTo(Preset_Furious);
-}
-
-void FaceExpression::GoTo_Scared()
-{
-	ClearVariations();
-
-	_face.RightEye.TransitionTo(Preset_Scared);
-	_face.LeftEye.TransitionTo(Preset_Scared);
-}
-
-void FaceExpression::GoTo_Awe()
-{
-	ClearVariations();
-
-	_face.RightEye.TransitionTo(Preset_Awe);
-	_face.LeftEye.TransitionTo(Preset_Awe);
 }

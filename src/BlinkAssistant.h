@@ -15,7 +15,6 @@ You should have received a copy of the GNU Affero General Public License along w
 
 #include <Arduino.h>
 
-#include "Animations.h"
 #include "AsyncTimer.h"
 
 class Face;

@@ -15,7 +15,6 @@ You should have received a copy of the GNU Affero General Public License along w
 
 #include <Arduino.h>
 
-#include "EyeTransformation.h"
 #include "AsyncTimer.h"
 
 class Face;
@@ -28,7 +27,6 @@ class LookAssistant
  public:
 	LookAssistant(Face& face);
 
-	Transformation transformation;
 
 	AsyncTimer Timer;
 

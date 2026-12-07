@@ -36,6 +36,13 @@ enum eEmotions
 	Furious,
 	Scared,
 	Awe,
+	// New in version 3
+	Love,
+	Wince,
+	Wink,
+	Content,
+	Starstruck,
+	Dazed,
 	EMOTIONS_COUNT
 };
 
@@ -44,7 +51,8 @@ inline const char* GetEmotionName(eEmotions emotion)
 {
 	static const char* const names[] = {
 		"Normal", "Angry", "Glee", "Happy", "Sad", "Worried", "Focused", "Annoyed", "Surprised",
-		"Skeptic", "Frustrated", "Unimpressed", "Sleepy", "Suspicious", "Squint", "Furious", "Scared", "Awe"
+		"Skeptic", "Frustrated", "Unimpressed", "Sleepy", "Suspicious", "Squint", "Furious", "Scared", "Awe",
+		"Love", "Wince", "Wink", "Content", "Starstruck", "Dazed"
 	};
 	if (emotion < 0 || emotion >= EMOTIONS_COUNT) return "";
 	return names[emotion];
